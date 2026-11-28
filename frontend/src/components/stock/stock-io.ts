@@ -35,7 +35,7 @@ export function stockToCsv(rows: StockRow[]): string {
     "Category",
     "Warehouse",
     "Beginning Stock",
-    "On Hand",
+    "CURRENT STOCK",
     "Reorder Point",
     "Status",
     "Unit Cost",
@@ -136,7 +136,7 @@ export function printStockPdf(rows: StockRow[], logoUrl?: string): void {
 </div>
 <table>
   <thead>
-    <tr><th>Product</th><th>Code</th><th>Brand</th><th>Category</th><th>Warehouse</th><th class="num">Beginning Stock</th><th class="num">On Hand</th><th class="num">Reorder At</th><th>Status</th><th class="num">Unit Cost</th><th class="num">Stock Value</th></tr>
+    <tr><th>Product</th><th>Code</th><th>Brand</th><th>Category</th><th>Warehouse</th><th class="num">Beginning Stock</th><th class="num">CURRENT STOCK</th><th class="num">Reorder At</th><th>Status</th><th class="num">Unit Cost</th><th class="num">Stock Value</th></tr>
   </thead>
   <tbody>
 ${htmlRows}

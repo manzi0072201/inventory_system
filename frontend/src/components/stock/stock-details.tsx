@@ -323,7 +323,7 @@ export function StockDetails({ code }: { code: string }) {
             <div className="panel-body form-body">
               <div className="detail-grid">
                 <div className="filter-field">
-                  <label>On hand</label>
+                  <label>CURRENT STOCK</label>
                   <div className="detail-value">
                     <span className="truncate">
                       {row.onHand.toLocaleString()} {product.unit}
@@ -523,7 +523,7 @@ export function StockDetails({ code }: { code: string }) {
                 <div className="stock-detail-position-head">
                   <div className="stock-detail-position-value">
                     <strong>{row.onHand.toLocaleString()}</strong>
-                    <span>{product.unit} on hand</span>
+                    <span>CURRENT STOCK ({product.unit})</span>
                   </div>
                   <span
                     className={`status-pill ${stockStatusClass(row.status)}`}

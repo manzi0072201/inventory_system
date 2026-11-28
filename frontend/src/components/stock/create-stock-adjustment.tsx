@@ -290,7 +290,7 @@ export function CreateStockAdjustment({ code }: { code?: string }) {
                     </div>
                   </div>
                   <div className="filter-field">
-                    <label>Current Stock</label>
+                    <label>CURRENT STOCK</label>
                     <div className="detail-value">
                       {currentQuantity.toLocaleString()} units
                     </div>
@@ -384,7 +384,7 @@ export function CreateStockAdjustment({ code }: { code?: string }) {
                   </div>
                   <div className="stock-adjust-copy">
                     <strong>{currentQuantity.toLocaleString()}</strong>
-                    <span>Currently on hand</span>
+                    <span>CURRENT STOCK</span>
                   </div>
                   {hasQuantity ? (
                     <div className="stock-adjust-preview">

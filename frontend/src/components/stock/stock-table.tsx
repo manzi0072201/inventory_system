@@ -33,7 +33,7 @@ const sortColumns: {
   { key: "warehouse", label: "Warehouse", minWidth: 130 },
   { key: "category", label: "Category", minWidth: 90 },
   { key: "beginningStock", label: "Beginning Stock", minWidth: 120, align: "right" },
-  { key: "onHand", label: "On Hand", minWidth: 110, align: "right" },
+  { key: "onHand", label: "CURRENT STOCK", minWidth: 110, align: "right" },
   { key: "reorderPoint", label: "Reorder At", minWidth: 100, align: "right" },
   { key: "status", label: "Status", minWidth: 100 },
   { key: "unitCost", label: "Unit Cost", minWidth: 100, align: "right" },
