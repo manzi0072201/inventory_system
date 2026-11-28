@@ -231,6 +231,7 @@ export type BackendStockRow = {
   warehouseCode: string;
   warehouseName: string;
   quantityOnHand: number;
+  openingStock: number;
   reorderPoint: number;
   criticalPoint: number;
   averageCost: number;

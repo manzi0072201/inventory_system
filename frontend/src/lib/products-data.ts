@@ -7,6 +7,7 @@ export type Product = {
   brand: string;
   category: string;
   quantity: number;
+  beginningStock?: number;
   stocked?: boolean;
   unit: string;
   type: string;

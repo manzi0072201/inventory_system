@@ -182,6 +182,7 @@ export function CreateProduct() {
       brand: form.brand.trim(),
       category: form.category.trim(),
       quantity: Number(form.quantity),
+      beginningStock: Number(form.quantity),
       unit: form.unit,
       type: form.type,
       warehouse: form.warehouse,

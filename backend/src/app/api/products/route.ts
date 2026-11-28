@@ -41,6 +41,9 @@ const fields = {
   blend: z.boolean().optional(),
   costPrice: money.optional(),
   sellingPrice: money.optional(),
+  initialQuantity: z.number().int().nonnegative().max(100000).optional(),
+  warehouseId: uuid.nullish(),
+  warehouse: z.string().trim().max(120).nullish(),
 };
 
 const createSchema = z
@@ -109,6 +112,26 @@ export async function POST(request: Request) {
     const input = await parseJson(request, createSchema);
     const sql = getSql();
     const { brandId, categoryId } = await resolveProductLookupIds(input);
+    let warehouseId: string | null = null;
+    if (input.initialQuantity !== undefined) {
+      const warehouseRows = input.warehouseId
+        ? (await sql`
+            select id from warehouses
+            where id = ${input.warehouseId}::uuid and deleted_at is null
+            limit 1
+          `) as { id: string }[]
+        : input.warehouse
+          ? (await sql`
+              select id from warehouses
+              where name = ${input.warehouse} and deleted_at is null
+              limit 1
+            `) as { id: string }[]
+          : [];
+      warehouseId = warehouseRows[0]?.id ?? null;
+      if (!warehouseId) {
+        throw badRequest("The selected warehouse does not exist.");
+      }
+    }
 
     try {
       const rows = (await sql`
@@ -126,6 +149,25 @@ export async function POST(request: Request) {
         )
         returning *
       `) as ProductRow[];
+
+      if (warehouseId && input.initialQuantity !== undefined) {
+        await sql`
+          insert into stock_balances (
+            product_id, warehouse_id, quantity_on_hand, opening_stock,
+            reorder_point, critical_point, average_cost
+          )
+          values (
+            ${rows[0].id}::uuid, ${warehouseId}::uuid,
+            ${input.initialQuantity}, ${input.initialQuantity},
+            0, 0, ${input.costPrice ?? 0}
+          )
+          on conflict (product_id, warehouse_id) do update
+          set quantity_on_hand = excluded.quantity_on_hand,
+              opening_stock = excluded.opening_stock,
+              average_cost = excluded.average_cost,
+              updated_at = now()
+        `;
+      }
 
       const product = await mapProduct(rows[0]);
       await writeAuditLog(sql, {

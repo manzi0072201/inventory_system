@@ -46,10 +46,18 @@ function errorMessage(cause: unknown, fallback: string): string {
 }
 
 function stockByProduct(rows: BackendStockRow[]) {
-  const result = new Map<string, { quantity: number; warehouse: string }>();
+  const result = new Map<
+    string,
+    { quantity: number; beginningStock: number; warehouse: string }
+  >();
   for (const row of rows) {
-    const current = result.get(row.productId) ?? { quantity: 0, warehouse: "" };
+    const current = result.get(row.productId) ?? {
+      quantity: 0,
+      beginningStock: 0,
+      warehouse: "",
+    };
     current.quantity += row.quantityOnHand;
+    current.beginningStock += row.openingStock;
     if (!current.warehouse) current.warehouse = row.warehouseName;
     result.set(row.productId, current);
   }
@@ -58,7 +66,10 @@ function stockByProduct(rows: BackendStockRow[]) {
 
 function mapProduct(
   row: BackendProduct,
-  stock: Map<string, { quantity: number; warehouse: string }>,
+  stock: Map<
+    string,
+    { quantity: number; beginningStock: number; warehouse: string }
+  >,
 ): Product {
   const balance = stock.get(row.id);
   return {
@@ -70,6 +81,7 @@ function mapProduct(
     brand: row.brand ?? "",
     category: row.category ?? "",
     quantity: balance?.quantity ?? 0,
+    beginningStock: balance?.beginningStock ?? 0,
     stocked: Boolean(balance),
     unit: row.unit ?? "",
     type: row.type ?? "",
@@ -81,7 +93,10 @@ function mapProduct(
   };
 }
 
-function toBackendInput(product: Partial<Product>): Record<string, unknown> {
+function toBackendInput(
+  product: Partial<Product>,
+  includeStock = false,
+): Record<string, unknown> {
   const input: Record<string, unknown> = {};
   if (product.code !== undefined) input.code = product.code;
   if (product.name !== undefined) input.name = product.name;
@@ -94,6 +109,10 @@ function toBackendInput(product: Partial<Product>): Record<string, unknown> {
   if (product.blend !== undefined) input.blend = product.blend;
   if (product.cost !== undefined) input.costPrice = product.cost;
   if (product.price !== undefined) input.sellingPrice = product.price;
+  if (includeStock) {
+    if (product.quantity !== undefined) input.initialQuantity = product.quantity;
+    if (product.warehouse !== undefined) input.warehouse = product.warehouse || null;
+  }
   return input;
 }
 
@@ -124,7 +143,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     (product: Product) => {
       void (async () => {
         try {
-          await api.createProduct(toBackendInput(product));
+          await api.createProduct(toBackendInput(product, true));
           await load();
         } catch (cause) {
           setError(errorMessage(cause, "Unable to add product."));
@@ -140,7 +159,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       void (async () => {
         try {
           for (const product of incoming) {
-            await api.createProduct(toBackendInput(product));
+            await api.createProduct(toBackendInput(product, true));
           }
           await load();
         } catch (cause) {

@@ -22,6 +22,7 @@ type BalanceRow = {
   product_id: string;
   warehouse_id: string;
   quantity_on_hand: number | string;
+  opening_stock: number | string;
   reorder_point: number | string;
   critical_point: number | string;
   average_cost: number | string;
@@ -43,6 +44,7 @@ function mapBalance(row: BalanceRow) {
     warehouseCode: row.warehouse_code,
     warehouseName: row.warehouse_name,
     quantityOnHand,
+    openingStock: Number(row.opening_stock),
     reorderPoint,
     criticalPoint,
     averageCost: Number(row.average_cost),
@@ -69,6 +71,7 @@ export async function GET(request: Request) {
         b.product_id,
         b.warehouse_id,
         b.quantity_on_hand,
+        b.opening_stock,
         b.reorder_point,
         b.critical_point,
         b.average_cost,
