@@ -72,10 +72,13 @@ function toJson(value: Record<string, unknown> | undefined): string {
   return JSON.stringify(value ?? {});
 }
 
-async function mapSettings(row: SettingsRow) {
+async function mapSettings(row: SettingsRow, resolveLogo = true) {
   const company = { ...(row.company ?? {}) };
   if (typeof company.logoUrl === "string") {
-    company.logoUrl = await resolveStoredFile(company.logoUrl);
+    company.logoUrlStored = company.logoUrl;
+    if (resolveLogo && company.logoUrl) {
+      company.logoUrl = await resolveStoredFile(company.logoUrl);
+    }
   }
   return {
     company,
@@ -148,8 +151,8 @@ export async function PATCH(request: Request) {
       action: "settings.update",
       entityType: "app_settings",
       entityId: "singleton",
-      beforeData: before ? await mapSettings(before) : null,
-      afterData: mapped,
+      beforeData: before ? await mapSettings(before, false) : null,
+      afterData: await mapSettings(after, false),
       ...requestMeta(request),
     });
     return ok(mapped);

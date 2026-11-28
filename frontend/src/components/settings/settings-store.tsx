@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { api, ApiClientError } from "@/lib/api";
-import type { SettingsGroupKey } from "@/lib/api-types";
+import type { BackendSettings, SettingsGroupKey } from "@/lib/api-types";
 import {
   defaultSettings,
   settingsTabs,
@@ -110,6 +110,11 @@ function errorMessage(cause: unknown, fallback: string): string {
   return fallback;
 }
 
+function storedLogoUrl(response: BackendSettings): string {
+  const stored = response.company?.logoUrlStored;
+  return typeof stored === "string" ? stored : "";
+}
+
 function applyAppearance(settings: SystemSettings) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -129,20 +134,26 @@ function applyAppearance(settings: SystemSettings) {
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SystemSettings>(defaultSettings);
+  const [logoUrlStored, setLogoUrlStored] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const applySettingsResponse = useCallback((response: BackendSettings) => {
+    setSettings(flattenGroups(response));
+    setLogoUrlStored(storedLogoUrl(response));
+  }, []);
 
   const load = useCallback(async () => {
     try {
       const response = await api.settings();
-      setSettings(flattenGroups(response));
+      applySettingsResponse(response);
       setError(null);
     } catch (cause) {
       setError(errorMessage(cause, "Unable to load settings."));
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [applySettingsResponse]);
 
   useEffect(() => {
     void load();
@@ -157,27 +168,35 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setSettings((current) => ({ ...current, ...changes }));
       void (async () => {
         try {
-          await api.updateSettings(toPayload(changes));
+          const payload = toPayload(changes);
+          const company = payload.company as Record<string, unknown> | undefined;
+          if (company && company.logoUrl === settings.logoUrl) {
+            company.logoUrl = logoUrlStored;
+          }
+          const response = await api.updateSettings(payload);
+          applySettingsResponse(response);
           setError(null);
         } catch (cause) {
           setError(errorMessage(cause, "Unable to save settings."));
         }
       })();
     },
-    [],
+    [applySettingsResponse, logoUrlStored, settings.logoUrl],
   );
 
   const resetSettings = useCallback(() => {
     setSettings(defaultSettings);
+    setLogoUrlStored("");
     void (async () => {
       try {
-        await api.updateSettings(toPayload(defaultSettings));
+        const response = await api.updateSettings(toPayload(defaultSettings));
+        applySettingsResponse(response);
         setError(null);
       } catch (cause) {
         setError(errorMessage(cause, "Unable to reset settings."));
       }
     })();
-  }, []);
+  }, [applySettingsResponse]);
 
   const value = useMemo<SettingsContextValue>(
     () => ({ settings, updateSettings, resetSettings, hydrated, error, reload: load }),
