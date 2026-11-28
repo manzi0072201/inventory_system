@@ -84,7 +84,30 @@ export async function GET(request: Request) {
         p.*,
         s.name as supplier_name,
         w.name as warehouse_name,
-        u.name as buyer_name
+        u.name as buyer_name,
+        (
+          select coalesce(
+            json_agg(
+              json_build_object(
+                'id', pi.id,
+                'purchase_id', pi.purchase_id,
+                'product_id', pi.product_id,
+                'name_snapshot', pi.name_snapshot,
+                'code_snapshot', pi.code_snapshot,
+                'quantity', pi.quantity,
+                'unit_price', pi.unit_price,
+                'discount_amount', pi.discount_amount,
+                'tax_amount', pi.tax_amount,
+                'line_total', pi.line_total,
+                'sort_order', pi.sort_order
+              )
+              order by pi.sort_order
+            ),
+            '[]'::json
+          )
+          from purchase_items pi
+          where pi.purchase_id = p.id
+        ) as items
       from purchases p
       join suppliers s on s.id = p.supplier_id
       join warehouses w on w.id = p.warehouse_id

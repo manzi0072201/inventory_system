@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
 import { formatMoney, suppliers } from "@/lib/purchases-data";
 import {
   formatPurchaseReturnDate,
@@ -13,6 +14,7 @@ import { usePurchaseReturns } from "./purchase-returns-store";
 
 export function PurchaseReturnDetails({ reference }: { reference: string }) {
   const router = useRouter();
+  const { settings } = useSettings();
   const { purchaseReturns, deletePurchaseReturn, hydrated } =
     usePurchaseReturns();
   const record = purchaseReturns.find(
@@ -94,6 +96,11 @@ export function PurchaseReturnDetails({ reference }: { reference: string }) {
   return (
     <div className="sales-page">
       <div className="list-heading">
+        <img
+          className="detail-print-logo"
+          src={settings.logoUrl || "/Updated logo.jpeg"}
+          alt="Logo"
+        />
         <div>
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <span className="crumb-link">Purchasing</span>

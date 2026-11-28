@@ -295,7 +295,17 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export function printProductsPdf(items: Product[]): void {
+function logoSource(logoUrl?: string): string {
+  const source = logoUrl?.trim() || "/Updated logo.jpeg";
+  if (/^(data:|https?:|blob:)/i.test(source)) return source;
+  try {
+    return new URL(source, window.location.origin).href;
+  } catch {
+    return "/Updated logo.jpeg";
+  }
+}
+
+export function printProductsPdf(items: Product[], logoUrl?: string): void {
   const rows = items
     .map(
       (product) => `      <tr>
@@ -319,8 +329,10 @@ export function printProductsPdf(items: Product[]): void {
 <title>Stocky — Products</title>
 <style>
   body{font-family:"Plus Jakarta Sans",Arial,Helvetica,sans-serif;color:#202124;font-size:11px;margin:24px}
-  h1{font-size:16px;margin:0 0 4px}
-  .meta{color:#858790;font-size:10px;margin:0 0 14px}
+  .print-head{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .print-logo{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
+  .print-copy h1{font-size:16px;margin:0 0 4px}
+  .meta{color:#858790;font-size:10px;margin:0}
   table{width:100%;border-collapse:collapse}
   th,td{border:1px solid #e3e3e8;padding:6px 8px;text-align:left;vertical-align:top}
   th{background:#fafafa;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#6b6d76}
@@ -330,8 +342,13 @@ export function printProductsPdf(items: Product[]): void {
 </style>
 </head>
 <body>
-<h1>Products</h1>
-<p class="meta">${items.length} product${items.length === 1 ? "" : "s"} — generated ${escapeHtml(new Date().toLocaleString())}</p>
+<div class="print-head">
+  <img class="print-logo" src="${escapeHtml(logoSource(logoUrl))}" alt="Logo">
+  <div class="print-copy">
+    <h1>Products</h1>
+    <p class="meta">${items.length} product${items.length === 1 ? "" : "s"} — generated ${escapeHtml(new Date().toLocaleString())}</p>
+  </div>
+</div>
 <table>
   <thead>
     <tr><th>Code</th><th>Name</th><th>Brand</th><th>Category</th><th class="num">Cost</th><th class="num">Price</th><th class="num">Quantity</th><th>Type</th><th>Warehouse</th></tr>

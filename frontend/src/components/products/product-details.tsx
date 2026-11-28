@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
 import { useProducts } from "./products-store";
 
 const DEFAULT_IMAGE_BG = "#f3f4f6";
 
 export function ProductDetails({ code }: { code: string }) {
   const router = useRouter();
+  const { settings } = useSettings();
   const { products, deleteProduct, hydrated } = useProducts();
 
   const product = products.find(
@@ -94,6 +96,11 @@ export function ProductDetails({ code }: { code: string }) {
   return (
     <div className="products-page">
       <div className="list-heading">
+        <img
+          className="detail-print-logo"
+          src={settings.logoUrl || "/Updated logo.jpeg"}
+          alt="Logo"
+        />
         <div>
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <span className="crumb-link">Products</span>

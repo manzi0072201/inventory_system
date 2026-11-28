@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSettings } from "@/components/settings/settings-store";
 import { Icon } from "@/components/ui/icon";
 import { paymentStatusOf } from "@/lib/purchases-data";
 import { PurchasesSummary } from "./purchases-summary";
@@ -22,6 +23,7 @@ import { CREATED_FLAG, UPDATED_FLAG, usePurchases } from "./purchases-store";
 export function AllPurchases() {
   const router = useRouter();
   const { purchases, deletePurchase } = usePurchases();
+  const { settings } = useSettings();
   const [date, setDate] = useState("");
   const [supplier, setSupplier] = useState("");
   const [warehouse, setWarehouse] = useState("");
@@ -318,7 +320,7 @@ export function AllPurchases() {
           <button
             type="button"
             className="ghost-button"
-            onClick={() => printPurchasesPdf(sorted)}
+            onClick={() => printPurchasesPdf(sorted, settings.logoUrl)}
           >
             <Icon name="purchases" className="w-3.5 h-3.5" />
             PDF

@@ -12,6 +12,7 @@ import { usePurchaseReturns } from "@/components/purchase-return/purchase-return
 import { usePurchases } from "@/components/purchases/purchases-store";
 import { useSalesReturns } from "@/components/sales-return/sales-returns-store";
 import { useSales } from "@/components/sales/sales-store";
+import { useSettings } from "@/components/settings/settings-store";
 import { useStockAdjustments } from "@/components/stock/stock-store";
 import { useSuppliers } from "@/components/suppliers/suppliers-store";
 import { useWarehouses } from "@/components/warehouses/warehouses-store";
@@ -246,6 +247,7 @@ function ReportFoot({ shown, total }: { shown: number; total: number }) {
 
 export function ReportsPage() {
   const { can } = useAccess();
+  const { settings } = useSettings();
   const { sales } = useSales();
   const { salesReturns } = useSalesReturns();
   const { purchases } = usePurchases();
@@ -1519,11 +1521,18 @@ export function ReportsPage() {
 
       <div className="report-print-area">
         <div className="report-print-header">
-          <h1>{activeTab ? `${activeTab.label} report` : "Reports"}</h1>
-          <p>
-            {formatReportRange(start, end)} · {warehouse} · Figures in RWF
-          </p>
-          <p>Generated {formatReportDate(today)}</p>
+          <img
+            className="report-print-logo"
+            src={settings.logoUrl || "/Updated logo.jpeg"}
+            alt="Logo"
+          />
+          <div className="report-print-title">
+            <h1>{activeTab ? `${activeTab.label} report` : "Reports"}</h1>
+            <p>
+              {formatReportRange(start, end)} · {warehouse} · Figures in RWF
+            </p>
+            <p>Generated {formatReportDate(today)}</p>
+          </div>
         </div>
 
         {activeTab?.value === "overview" ? (

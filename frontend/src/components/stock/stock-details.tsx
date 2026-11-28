@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
 import { useProducts } from "@/components/products/products-store";
 import { useSales } from "@/components/sales/sales-store";
 import { usePurchases } from "@/components/purchases/purchases-store";
@@ -25,6 +26,7 @@ function levelPercent(onHand: number, reorderPoint: number): number {
 
 export function StockDetails({ code }: { code: string }) {
   const router = useRouter();
+  const { settings } = useSettings();
   const {
     products,
     hydrated: productsHydrated,
@@ -188,6 +190,11 @@ export function StockDetails({ code }: { code: string }) {
   return (
     <div className="products-page">
       <div className="list-heading">
+        <img
+          className="detail-print-logo"
+          src={settings.logoUrl || "/Updated logo.jpeg"}
+          alt="Logo"
+        />
         <div>
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <span className="crumb-link">Inventory</span>

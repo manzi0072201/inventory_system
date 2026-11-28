@@ -65,6 +65,14 @@ function mapPurchase(row: BackendPurchase): Purchase {
       : defaultPaymentMethod(row.reference),
     shippingStatus: row.shippingStatus ?? "",
     note: row.note ?? undefined,
+    items: row.items?.map((item) => ({
+      id: item.id,
+      productId: item.productId,
+      name: item.name,
+      code: item.code,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    })),
   };
 }
 

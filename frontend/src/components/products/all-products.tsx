@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
 import { useProducts, CREATED_FLAG, UPDATED_FLAG } from "./products-store";
 import type { MenuState } from "./product-menu";
 import {
@@ -18,6 +19,7 @@ import { downloadProductsCsv, printProductsPdf } from "./products-io";
 
 export function AllProducts() {
   const router = useRouter();
+  const { settings } = useSettings();
   const { products, deleteProduct } = useProducts();
   const [codeQuery, setCodeQuery] = useState("");
   const [nameQuery, setNameQuery] = useState("");
@@ -259,7 +261,7 @@ export function AllProducts() {
           <button
             type="button"
             className="ghost-button"
-            onClick={() => printProductsPdf(sorted)}
+            onClick={() => printProductsPdf(sorted, settings.logoUrl)}
           >
             <Icon name="purchases" className="w-3.5 h-3.5" />
             PDF

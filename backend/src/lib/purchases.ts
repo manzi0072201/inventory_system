@@ -24,6 +24,7 @@ export type PurchaseRow = {
   supplier_name?: string | null;
   warehouse_name?: string | null;
   buyer_name?: string | null;
+  items?: PurchaseItemRow[];
 };
 
 export type PurchaseItemRow = {
@@ -68,6 +69,7 @@ export function mapPurchase(row: PurchaseRow) {
     supplierName: row.supplier_name ?? null,
     warehouseName: row.warehouse_name ?? null,
     buyerName: row.buyer_name ?? null,
+    items: row.items?.map(mapPurchaseItem),
   };
 }
 

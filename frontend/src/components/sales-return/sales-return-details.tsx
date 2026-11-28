@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCustomers } from "@/components/customers/customers-store";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
 import { formatMoney } from "@/lib/sales-data";
 import {
   formatReturnDate,
@@ -14,6 +15,7 @@ import { useSalesReturns } from "./sales-returns-store";
 
 export function SalesReturnDetails({ reference }: { reference: string }) {
   const router = useRouter();
+  const { settings } = useSettings();
   const { salesReturns, deleteSalesReturn, hydrated } = useSalesReturns();
   const { customers } = useCustomers();
   const record = salesReturns.find(
@@ -95,6 +97,11 @@ export function SalesReturnDetails({ reference }: { reference: string }) {
   return (
     <div className="sales-page">
       <div className="list-heading">
+        <img
+          className="detail-print-logo"
+          src={settings.logoUrl || "/Updated logo.jpeg"}
+          alt="Logo"
+        />
         <div>
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <span className="crumb-link">Sales</span>

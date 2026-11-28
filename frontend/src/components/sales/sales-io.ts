@@ -204,13 +204,13 @@ ${productRows}
 <html>
 <head>
 <meta charset="utf-8">
-<title>VVT-Sale ${escapeHtml(sale.reference)}</title>
+<title>VVT - Proforma Invoice</title>
 <style>${printStyles}</style>
 </head>
 <body>
 <div class="print-head">
   <img class="print-logo" src="${escapeHtml(logoSource(logoUrl))}" alt="Logo">
-  <h1>VVT-Sale Details</h1>
+  <h1>VVT - Proforma Invoice</h1>
 </div>
 <p class="meta">${escapeHtml(sale.reference)} — generated ${escapeHtml(new Date().toLocaleString())}</p>
 <table>

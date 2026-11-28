@@ -358,6 +358,7 @@ export type BackendPurchase = {
   supplierName: string | null;
   warehouseName: string | null;
   buyerName: string | null;
+  items?: BackendPurchaseItem[];
 };
 
 export type BackendPurchaseItem = {

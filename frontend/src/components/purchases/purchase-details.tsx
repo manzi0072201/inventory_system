@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useSettings } from "@/components/settings/settings-store";
 import { Icon } from "@/components/ui/icon";
 import {
   dueOf,
@@ -9,11 +10,13 @@ import {
   statusClass,
   suppliers,
 } from "@/lib/purchases-data";
+import { printPurchasePdf } from "./purchases-io";
 import { usePurchases } from "./purchases-store";
 
 export function PurchaseDetails({ reference }: { reference: string }) {
   const router = useRouter();
   const { purchases, deletePurchase, hydrated } = usePurchases();
+  const { settings } = useSettings();
 
   const purchase = purchases.find(
     (entry) => entry.reference === reference || entry.id === reference,
@@ -135,7 +138,7 @@ export function PurchaseDetails({ reference }: { reference: string }) {
           <button
             type="button"
             className="ghost-button"
-            onClick={() => window.print()}
+            onClick={() => printPurchasePdf(purchase, settings.logoUrl)}
           >
             <Icon name="purchases" className="w-3.5 h-3.5" />
             PDF

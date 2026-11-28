@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
 import { useProducts } from "@/components/products/products-store";
 import { useSales } from "@/components/sales/sales-store";
 import { usePurchases } from "@/components/purchases/purchases-store";
@@ -53,6 +54,7 @@ function sortValue(row: StockRow, key: StockSortKey): string | number {
 
 export function StockManagement() {
   const router = useRouter();
+  const { settings } = useSettings();
   const { products } = useProducts();
   const { sales } = useSales();
   const { purchases } = usePurchases();
@@ -263,7 +265,7 @@ export function StockManagement() {
           <button
             type="button"
             className="ghost-button"
-            onClick={() => printStockPdf(sorted)}
+            onClick={() => printStockPdf(sorted, settings.logoUrl)}
           >
             <Icon name="purchases" className="w-3.5 h-3.5" />
             PDF
