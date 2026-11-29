@@ -72,12 +72,16 @@ export function dueOf(sale: Sale): number {
   return Math.max(0, sale.total - sale.paid);
 }
 
+const SALE_TIME_OFFSET_HOURS = 2;
+
 export function saleDateTime(sale: Pick<Sale, "date" | "createdAt">): string {
   const date = sale.date || "";
   if (!sale.createdAt) return `${date} 00:00`;
   const parsed = new Date(sale.createdAt);
   if (Number.isNaN(parsed.getTime())) return `${date} 00:00`;
-  const hours = String(parsed.getUTCHours()).padStart(2, "0");
+  const hours = String(
+    (parsed.getUTCHours() + SALE_TIME_OFFSET_HOURS) % 24,
+  ).padStart(2, "0");
   const minutes = String(parsed.getUTCMinutes()).padStart(2, "0");
   return `${date} ${hours}:${minutes}`;
 }
