@@ -3,7 +3,7 @@ import { writeAuditLog } from "@/lib/audit";
 import { getSql } from "@/lib/db";
 import { badRequest } from "@/lib/errors";
 import { failUnexpected, ok, requestMeta, requirePermission } from "@/lib/http";
-import { mapStockStatus } from "@/lib/stock";
+import { mapStockStatus, reorderPointForOpeningStock } from "@/lib/stock";
 import { parseJson, uuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ type ThresholdRow = {
   product_id: string;
   warehouse_id: string;
   quantity_on_hand: number | string;
+  opening_stock: number | string;
   reorder_point: number | string;
   critical_point: number | string;
   average_cost: number | string;
@@ -36,8 +37,8 @@ type ThresholdRow = {
 
 function mapThreshold(row: ThresholdRow) {
   const quantityOnHand = Number(row.quantity_on_hand);
-  const reorderPoint = Number(row.reorder_point);
-  const criticalPoint = Number(row.critical_point);
+  const reorderPoint = reorderPointForOpeningStock(Number(row.opening_stock));
+  const criticalPoint = Math.min(Number(row.critical_point), reorderPoint);
   return {
     productId: row.product_id,
     productCode: row.product_code,
@@ -99,6 +100,7 @@ export async function PATCH(request: Request) {
         b.product_id,
         b.warehouse_id,
         b.quantity_on_hand,
+        b.opening_stock,
         b.reorder_point,
         b.critical_point,
         b.average_cost,

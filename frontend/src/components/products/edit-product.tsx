@@ -315,7 +315,7 @@ export function EditProduct({ code }: { code: string }) {
                     <input
                       id="product-name"
                       className={`filter-input${errors.name ? " invalid" : ""}`}
-                      placeholder="e.g. Bose QuietComfort Ultra Headphones"
+                      placeholder="e.g. Linen Blackout Curtains"
                       type="text"
                       value={form.name}
                       onChange={(event) => setField("name", event.target.value)}
@@ -329,7 +329,7 @@ export function EditProduct({ code }: { code: string }) {
                     <input
                       id="product-code"
                       className={`filter-input${errors.code ? " invalid" : ""}`}
-                      placeholder="e.g. EL-0035"
+                      placeholder="e.g. CT-0101"
                       type="text"
                       value={form.code}
                       onChange={(event) => setField("code", event.target.value)}

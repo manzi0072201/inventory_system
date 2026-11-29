@@ -91,26 +91,26 @@ on conflict (id) do update set
 
 insert into brands (id, name, active)
 values
-  ('00000000-0000-0000-0000-000000000020', 'Apple', true),
-  ('00000000-0000-0000-0000-000000000021', 'Bose', true),
-  ('00000000-0000-0000-0000-000000000022', 'Sony', true)
+  ('00000000-0000-0000-0000-000000000020', 'Linen & Home', true),
+  ('00000000-0000-0000-0000-000000000021', 'SoftWeave', true),
+  ('00000000-0000-0000-0000-000000000022', 'Cotton House', true)
 on conflict (id) do update set
   name = excluded.name,
   active = excluded.active;
 
 insert into product_categories (id, name, active)
 values
-  ('00000000-0000-0000-0000-000000000030', 'Audio', true),
-  ('00000000-0000-0000-0000-000000000031', 'Tablets', true)
+  ('00000000-0000-0000-0000-000000000030', 'Curtains', true),
+  ('00000000-0000-0000-0000-000000000031', 'Bedding', true)
 on conflict (id) do update set
   name = excluded.name,
   active = excluded.active;
 
 insert into products (id, code, name, brand_id, category_id, unit, type, blend, cost_price, selling_price, active)
 values
-  ('00000000-0000-0000-0000-000000000040', 'P-001', 'AirPods Pro', '00000000-0000-0000-0000-000000000020', '00000000-0000-0000-0000-000000000030', 'Piece', 'Product', false, 180000.00, 249000.00, true),
-  ('00000000-0000-0000-0000-000000000041', 'P-002', 'Sony WH-1000XM5', '00000000-0000-0000-0000-000000000022', '00000000-0000-0000-0000-000000000030', 'Piece', 'Product', false, 260000.00, 349000.00, true),
-  ('00000000-0000-0000-0000-000000000042', 'P-003', 'Bose QuietComfort', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000030', 'Piece', 'Product', false, 220000.00, 299000.00, true)
+  ('00000000-0000-0000-0000-000000000040', 'P-001', 'Linen Blackout Curtains', '00000000-0000-0000-0000-000000000020', '00000000-0000-0000-0000-000000000030', 'Piece', 'Product', false, 180000.00, 249000.00, true),
+  ('00000000-0000-0000-0000-000000000041', 'P-002', 'Cotton Duvet Set', '00000000-0000-0000-0000-000000000022', '00000000-0000-0000-0000-000000000031', 'Piece', 'Product', false, 260000.00, 349000.00, true),
+  ('00000000-0000-0000-0000-000000000042', 'P-003', 'Softweave Sheer Curtains', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000030', 'Piece', 'Product', false, 220000.00, 299000.00, true)
 on conflict (id) do update set
   code = excluded.code,
   name = excluded.name,
@@ -153,7 +153,7 @@ on conflict (id) do update set
 insert into suppliers (id, name, contact, email, phone, country, city, opening_balance, credit_limit)
 values
   ('00000000-0000-0000-0000-000000000070', 'Tech Distribution', 'Operations Desk', 'tech@example.local', '+250788200001', 'Rwanda', 'Kigali', 0.00, 2000000.00),
-  ('00000000-0000-0000-0000-000000000071', 'Audio Supply Co.', 'Sales Desk', 'audio@example.local', '+250788200002', 'Rwanda', 'Kigali', 0.00, 1500000.00),
+  ('00000000-0000-0000-0000-000000000071', 'Curtain Fabric Mills', 'Sales Desk', 'fabrics@example.local', '+250788200002', 'Rwanda', 'Kigali', 0.00, 1500000.00),
   ('00000000-0000-0000-0000-000000000072', 'Global Gadgets', 'Support Desk', 'gadgets@example.local', '+250788200003', 'Uganda', 'Kampala', 0.00, 1200000.00)
 on conflict (id) do update set
   name = excluded.name,
@@ -264,9 +264,9 @@ on conflict (id) do update set
 
 insert into sale_items (id, sale_id, product_id, name_snapshot, code_snapshot, quantity, unit_price, discount_amount, tax_amount, line_total, sort_order)
 values
-  ('00000000-0000-0000-0000-000000000110', '00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000040', 'AirPods Pro', 'P-001', 1, 249000.00, 0.00, 0.00, 249000.00, 0),
-  ('00000000-0000-0000-0000-000000000111', '00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000041', 'Sony WH-1000XM5', 'P-002', 1, 349000.00, 5000.00, 0.00, 344000.00, 0),
-  ('00000000-0000-0000-0000-000000000112', '00000000-0000-0000-0000-000000000102', '00000000-0000-0000-0000-000000000042', 'Bose QuietComfort', 'P-003', 1, 299000.00, 0.00, 0.00, 299000.00, 0)
+  ('00000000-0000-0000-0000-000000000110', '00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000040', 'Linen Blackout Curtains', 'P-001', 1, 249000.00, 0.00, 0.00, 249000.00, 0),
+  ('00000000-0000-0000-0000-000000000111', '00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000041', 'Cotton Duvet Set', 'P-002', 1, 349000.00, 5000.00, 0.00, 344000.00, 0),
+  ('00000000-0000-0000-0000-000000000112', '00000000-0000-0000-0000-000000000102', '00000000-0000-0000-0000-000000000042', 'Softweave Sheer Curtains', 'P-003', 1, 299000.00, 0.00, 0.00, 299000.00, 0)
 on conflict (id) do update set
   sale_id = excluded.sale_id,
   product_id = excluded.product_id,
@@ -301,8 +301,8 @@ on conflict (id) do update set
 
 insert into sale_return_items (id, sale_return_id, product_id, name_snapshot, code_snapshot, quantity, unit_price, line_total)
 values
-  ('00000000-0000-0000-0000-000000000130', '00000000-0000-0000-0000-000000000120', '00000000-0000-0000-0000-000000000040', 'AirPods Pro', 'P-001', 1, 249000.00, 249000.00),
-  ('00000000-0000-0000-0000-000000000131', '00000000-0000-0000-0000-000000000121', '00000000-0000-0000-0000-000000000041', 'Sony WH-1000XM5', 'P-002', 1, 344000.00, 344000.00)
+  ('00000000-0000-0000-0000-000000000130', '00000000-0000-0000-0000-000000000120', '00000000-0000-0000-0000-000000000040', 'Linen Blackout Curtains', 'P-001', 1, 249000.00, 249000.00),
+  ('00000000-0000-0000-0000-000000000131', '00000000-0000-0000-0000-000000000121', '00000000-0000-0000-0000-000000000041', 'Cotton Duvet Set', 'P-002', 1, 344000.00, 344000.00)
 on conflict (id) do update set
   sale_return_id = excluded.sale_return_id,
   product_id = excluded.product_id,
@@ -337,8 +337,8 @@ on conflict (id) do update set
 
 insert into purchase_items (id, purchase_id, product_id, name_snapshot, code_snapshot, quantity, unit_price, discount_amount, tax_amount, line_total, sort_order)
 values
-  ('00000000-0000-0000-0000-000000000150', '00000000-0000-0000-0000-000000000140', '00000000-0000-0000-0000-000000000040', 'AirPods Pro', 'P-001', 1, 180000.00, 0.00, 0.00, 180000.00, 0),
-  ('00000000-0000-0000-0000-000000000151', '00000000-0000-0000-0000-000000000141', '00000000-0000-0000-0000-000000000041', 'Sony WH-1000XM5', 'P-002', 1, 260000.00, 0.00, 0.00, 260000.00, 0)
+  ('00000000-0000-0000-0000-000000000150', '00000000-0000-0000-0000-000000000140', '00000000-0000-0000-0000-000000000040', 'Linen Blackout Curtains', 'P-001', 1, 180000.00, 0.00, 0.00, 180000.00, 0),
+  ('00000000-0000-0000-0000-000000000151', '00000000-0000-0000-0000-000000000141', '00000000-0000-0000-0000-000000000041', 'Cotton Duvet Set', 'P-002', 1, 260000.00, 0.00, 0.00, 260000.00, 0)
 on conflict (id) do update set
   purchase_id = excluded.purchase_id,
   product_id = excluded.product_id,
@@ -372,7 +372,7 @@ on conflict (id) do update set
 
 insert into purchase_return_items (id, purchase_return_id, product_id, name_snapshot, code_snapshot, quantity, unit_price, line_total)
 values
-  ('00000000-0000-0000-0000-000000000170', '00000000-0000-0000-0000-000000000160', '00000000-0000-0000-0000-000000000040', 'AirPods Pro', 'P-001', 1, 180000.00, 180000.00)
+  ('00000000-0000-0000-0000-000000000170', '00000000-0000-0000-0000-000000000160', '00000000-0000-0000-0000-000000000040', 'Linen Blackout Curtains', 'P-001', 1, 180000.00, 180000.00)
 on conflict (id) do update set
   purchase_return_id = excluded.purchase_return_id,
   product_id = excluded.product_id,
@@ -485,7 +485,7 @@ on conflict (id) do update set
 
 insert into notifications (id, user_id, kind, category, tone, title, description, href, occurred_at)
 values
-  ('00000000-0000-0000-0000-0000000001b0', '00000000-0000-0000-0000-000000000001', 'alert', 'stock', 'warning', 'Low stock', 'Bose QuietComfort is below its reorder point.', '/stock', '2026-11-16T08:00:00Z'),
+  ('00000000-0000-0000-0000-0000000001b0', '00000000-0000-0000-0000-000000000001', 'alert', 'stock', 'warning', 'Low stock', 'Softweave Sheer Curtains is below its reorder point.', '/stock', '2026-11-16T08:00:00Z'),
   ('00000000-0000-0000-0000-0000000001b1', '00000000-0000-0000-0000-000000000001', 'activity', 'sales', 'success', 'Sale completed', 'SL_00001 was completed.', '/sales', '2026-11-10T14:30:00Z'),
   ('00000000-0000-0000-0000-0000000001b2', '00000000-0000-0000-0000-000000000002', 'activity', 'purchase', 'info', 'Purchase received', 'PO_00001 was received.', '/purchases', '2026-11-01T10:15:00Z')
 on conflict (id) do update set

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import type { Sale } from "@/lib/sales-data";
-import { formatMoney, soldProductNames } from "@/lib/sales-data";
+import { formatMoney, saleDateTime, soldProductNames } from "@/lib/sales-data";
 import { SaleMenu, type SaleMenuState } from "./sale-menu";
 
 export type SalesSortKey =
@@ -185,7 +185,7 @@ export function SalesTable({
                     onDelete={onDelete}
                   />
                 </td>
-                <td className="sale-date">{sale.date} 00:00</td>
+                <td className="sale-date">{saleDateTime(sale)}</td>
                 <td>
                   <Link
                     href={`/sales/${encodeURIComponent(sale.reference)}`}

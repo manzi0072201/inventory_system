@@ -8,7 +8,7 @@ import {
   parseWarehouseId,
   reportResponse,
 } from "@/lib/reports";
-import { mapStockStatus } from "@/lib/stock";
+import { mapStockStatus, reorderPointForOpeningStock } from "@/lib/stock";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +43,7 @@ type PaymentRow = {
 type StockRow = {
   warehouse_id: string;
   quantity_on_hand: number | string;
+  opening_stock: number | string;
   reorder_point: number | string;
   critical_point: number | string;
   average_cost: number | string;
@@ -109,6 +110,7 @@ export async function GET(request: Request) {
         select
           b.warehouse_id,
           b.quantity_on_hand,
+          b.opening_stock,
           b.reorder_point,
           b.critical_point,
           b.average_cost
@@ -210,10 +212,11 @@ export async function GET(request: Request) {
     for (const row of stockItems) {
       const qty = num(row.quantity_on_hand);
       stockValue += qty * num(row.average_cost);
+      const reorderPoint = reorderPointForOpeningStock(num(row.opening_stock));
       const status = mapStockStatus(
         qty,
-        num(row.reorder_point),
-        num(row.critical_point),
+        reorderPoint,
+        Math.min(num(row.critical_point), reorderPoint),
       );
       if (status === "Low Stock" || status === "Out of Stock") lowStockSkus += 1;
     }

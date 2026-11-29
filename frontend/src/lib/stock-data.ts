@@ -72,24 +72,11 @@ export const stockReasons = [
   "Other",
 ];
 
-const reorderPoints: Record<string, number> = {
-  "EL-0034": 120,
-  "EL-0033": 90,
-  "EL-0032": 70,
-  "EL-0031": 80,
-  "EL-0030": 100,
-  "EL-0029": 120,
-  "EL-0028": 110,
-  "EL-0027": 150,
-  "EL-0026": 180,
-  "EL-0025": 210,
-};
+export const REORDER_PERCENT = 0.2;
 
 export function reorderPointFor(product: Product): number {
-  return (
-    reorderPoints[product.code] ??
-    Math.max(20, Math.round(product.quantity * 0.25))
-  );
+  const beginningStock = product.beginningStock ?? product.quantity;
+  return Math.max(1, Math.round(beginningStock * REORDER_PERCENT));
 }
 
 export function stockStatusOf(
@@ -112,7 +99,7 @@ export function movementTypeClass(type: StockMovementType): string {
 }
 
 function normalizeWarehouse(warehouse: string): string {
-  return warehouse === "Electronics Shop" ? "Main Warehouse" : warehouse;
+  return warehouse;
 }
 
 function poolForWarehouse(
@@ -166,23 +153,23 @@ export function buildStockMovements(
   }
 
   for (const sale of sales) {
-    const seed = numericReference(sale.reference);
-    const pool = poolForWarehouse(products, sale.warehouse);
-    if (pool.length === 0) continue;
-    const product = pool[(seed + 3) % pool.length];
-    movements.push({
-      id: `sale-${sale.reference}`,
-      date: sale.date,
-      type: "Sale",
-      reference: sale.reference,
-      href: `/sales/${encodeURIComponent(sale.reference)}`,
-      productId: product.id,
-      productName: product.name,
-      productCode: product.code,
-      warehouse: sale.warehouse,
-      quantity: -(1 + (seed % 6)),
-      note: sale.customer,
-    });
+    if (sale.status !== "Completed") continue;
+    for (const [index, item] of (sale.items ?? []).entries()) {
+      const product = products.find((candidate) => candidate.id === item.productId);
+      movements.push({
+        id: `sale-${sale.reference}-${item.productId}-${index}`,
+        date: sale.date,
+        type: "Sale",
+        reference: sale.reference,
+        href: `/sales/${encodeURIComponent(sale.reference)}`,
+        productId: item.productId,
+        productName: item.name || product?.name || "Unknown product",
+        productCode: item.code || product?.code || "—",
+        warehouse: sale.warehouse,
+        quantity: -item.quantity,
+        note: sale.customer,
+      });
+    }
   }
 
   for (const adjustment of adjustments) {

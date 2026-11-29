@@ -7,6 +7,7 @@ import type {
   AnnouncementInput,
   BackendAnnouncement,
   BackendAuditLog,
+  BackendBranding,
   BackendCustomer,
   BackendExpense,
   BackendExpenseCategory,
@@ -493,6 +494,7 @@ export const api = {
   },
 
   settings: () => apiRequest<BackendSettings>("/settings"),
+  branding: () => apiRequest<BackendBranding>("/branding"),
   updateSettings: (input: Record<string, unknown>) =>
     apiRequest<BackendSettings>("/settings", {
       method: "PATCH",

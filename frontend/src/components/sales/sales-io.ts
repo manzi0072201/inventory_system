@@ -1,10 +1,11 @@
 import {
+  dueOf,
   formatMoney,
   paymentStatusOf,
+  saleDateTime,
   soldProductNames,
   type Sale,
 } from "@/lib/sales-data";
-import { dueOf } from "@/lib/sales-data";
 
 function csvEscape(value: string): string {
   if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
@@ -52,7 +53,7 @@ export function salesToCsv(items: Sale[]): string {
   const lines = [header.join(",")];
   for (const sale of items) {
     const cells = [
-      sale.date,
+      saleDateTime(sale),
       sale.reference,
       sale.seller,
       sale.customer,
@@ -135,7 +136,7 @@ export function printSalesPdf(items: Sale[], logoUrl?: string): void {
   const rows = items
     .map(
       (sale) => `      <tr>
-        <td>${escapeHtml(sale.date)} 00:00</td>
+        <td>${escapeHtml(saleDateTime(sale))}</td>
         <td>${escapeHtml(sale.reference)}</td>
         <td>${escapeHtml(sale.seller)}</td>
         <td>${escapeHtml(sale.customer)}</td>
@@ -219,7 +220,7 @@ ${productRows}
   </thead>
   <tbody>
       <tr>
-        <td>${escapeHtml(sale.date)} 00:00</td>
+        <td>${escapeHtml(saleDateTime(sale))}</td>
         <td>${escapeHtml(sale.reference)}</td>
         <td>${escapeHtml(sale.seller)}</td>
         <td>${escapeHtml(sale.customer)}</td>

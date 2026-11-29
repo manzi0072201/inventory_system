@@ -264,7 +264,7 @@ export function CreateSale() {
       id: nextReference,
       date,
       reference: nextReference,
-      seller: "Sara Electronics",
+      seller: "Sara Textiles",
       customer,
       warehouse,
       status,

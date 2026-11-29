@@ -73,7 +73,7 @@ export function CreatePurchase() {
 
   const [date, setDate] = useState(today());
   const [supplier, setSupplier] = useState("");
-  const [buyer, setBuyer] = useState("Sara Electronics");
+  const [buyer, setBuyer] = useState("Sara Textiles");
   const [warehouse, setWarehouse] = useState("");
   const [currency, setCurrency] = useState("RWF");
   const [status, setStatus] = useState<PurchaseStatus>("Received");

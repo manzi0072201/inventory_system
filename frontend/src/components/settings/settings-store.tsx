@@ -10,7 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import { api, ApiClientError } from "@/lib/api";
-import type { BackendSettings, SettingsGroupKey } from "@/lib/api-types";
+import type {
+  BackendBranding,
+  BackendSettings,
+  SettingsGroupKey,
+} from "@/lib/api-types";
 import {
   defaultSettings,
   settingsTabs,
@@ -143,17 +147,36 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setLogoUrlStored(storedLogoUrl(response));
   }, []);
 
+  const applyBrandingResponse = useCallback((branding: BackendBranding) => {
+    setSettings((current) => ({
+      ...current,
+      companyName: branding.companyName || current.companyName,
+      logoUrl: branding.logoUrl,
+    }));
+    setLogoUrlStored(branding.logoUrlStored);
+  }, []);
+
   const load = useCallback(async () => {
     try {
       const response = await api.settings();
       applySettingsResponse(response);
       setError(null);
     } catch (cause) {
-      setError(errorMessage(cause, "Unable to load settings."));
+      if (cause instanceof ApiClientError && cause.status === 403) {
+        try {
+          const branding = await api.branding();
+          applyBrandingResponse(branding);
+          setError(null);
+        } catch (brandingCause) {
+          setError(errorMessage(brandingCause, "Unable to load branding."));
+        }
+      } else {
+        setError(errorMessage(cause, "Unable to load settings."));
+      }
     } finally {
       setHydrated(true);
     }
-  }, [applySettingsResponse]);
+  }, [applyBrandingResponse, applySettingsResponse]);
 
   useEffect(() => {
     void load();

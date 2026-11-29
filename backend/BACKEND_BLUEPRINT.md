@@ -475,8 +475,8 @@ This replaces the frontend's derived-only payment rows and makes payment history
 - Role defaults: super admin all allowed; admin defaults from `defaultAdminPermissions`.
 - Business records are capped at three rows per table.
 - Warehouses: `Main Warehouse` (`WH-001`), `Secondary Warehouse` (`WH-002`).
-- Brands: `Apple`, `Bose`, `Sony`.
-- Categories: `Audio`, `Tablets`.
+- Brands: `Linen & Home`, `SoftWeave`, `Cotton House`.
+- Categories: `Curtains`, `Bedding`.
 - Products: three sample products.
 - Customers: three sample customers.
 - Suppliers: three sample suppliers.

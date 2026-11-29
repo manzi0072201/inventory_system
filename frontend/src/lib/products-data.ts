@@ -18,9 +18,9 @@ export type Product = {
   createdAt?: number;
 };
 
-export const productCategories = ["Audio", "Tablets"];
+export const productCategories = ["Curtains", "Bedding"];
 
-export const productBrands = ["Apple", "Bose", "Sony", "Samsung"];
+export const productBrands = ["Linen & Home", "SoftWeave", "Cotton House"];
 
 export const productWarehouses = ["Main Warehouse", "Secondary Warehouse"];
 

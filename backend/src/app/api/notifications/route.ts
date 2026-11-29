@@ -134,8 +134,7 @@ async function liveNotifications(
       from stock_balances sb
       join products p on p.id = sb.product_id
       where p.deleted_at is null
-        and sb.reorder_point > 0
-        and sb.quantity_on_hand <= sb.reorder_point
+        and sb.quantity_on_hand <= greatest(1, round(sb.opening_stock * 0.2))
     `;
     const count = Number(row?.count ?? 0);
     if (count > 0) {
@@ -143,7 +142,7 @@ async function liveNotifications(
         "low-stock",
         "stock",
         "danger",
-        `${count} product${count === 1 ? "" : "s"} below reorder point`,
+        `${count} product${count === 1 ? "" : "s"} at or below reorder level`,
         "Open Stock Management to review and replenish before sales are affected.",
         "/stock",
       );

@@ -7,7 +7,7 @@ import {
   parseWarehouseId,
   reportResponse,
 } from "@/lib/reports";
-import { mapStockStatus } from "@/lib/stock";
+import { mapStockStatus, reorderPointForOpeningStock } from "@/lib/stock";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ type Row = {
   warehouse_id: string;
   warehouse_name: string;
   quantity_on_hand: number | string;
+  opening_stock: number | string;
   reorder_point: number | string;
   critical_point: number | string;
   average_cost: number | string;
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
         b.warehouse_id,
         w.name as warehouse_name,
         b.quantity_on_hand,
+        b.opening_stock,
         b.reorder_point,
         b.critical_point,
         b.average_cost
@@ -52,8 +54,8 @@ export async function GET(request: Request) {
       .filter((row) => !warehouseId || row.warehouse_id === warehouseId)
       .map((row) => {
         const quantityOnHand = num(row.quantity_on_hand);
-        const reorderPoint = num(row.reorder_point);
-        const criticalPoint = num(row.critical_point);
+        const reorderPoint = reorderPointForOpeningStock(num(row.opening_stock));
+        const criticalPoint = Math.min(num(row.critical_point), reorderPoint);
         const status = mapStockStatus(quantityOnHand, reorderPoint, criticalPoint);
         return {
           productId: row.product_id,

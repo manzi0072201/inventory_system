@@ -7,10 +7,10 @@ export type ImportColumn = {
 };
 
 export const IMPORT_COLUMNS: ImportColumn[] = [
-  { key: "Name", required: true, hint: "e.g. Bose QuietComfort Ultra Headphones" },
-  { key: "Code", required: true, hint: "Unique code, e.g. EL-0101 — must not already exist" },
-  { key: "Brand", required: true, hint: "e.g. Sony" },
-  { key: "Category", required: true, hint: "e.g. Audio" },
+  { key: "Name", required: true, hint: "e.g. Linen Blackout Curtains" },
+  { key: "Code", required: true, hint: "Unique code, e.g. CT-0101 — must not already exist" },
+  { key: "Brand", required: true, hint: "e.g. SoftWeave" },
+  { key: "Category", required: true, hint: "e.g. Curtains" },
   { key: "Warehouse", required: true, hint: "e.g. Main Warehouse" },
   { key: "Cost", required: true, hint: "Number ≥ 0, e.g. 320.00" },
   { key: "Price", required: true, hint: "Number ≥ 0, e.g. 429.00" },
@@ -72,10 +72,10 @@ export function productsToCsv(items: Product[]): string {
 
 export function importTemplateCsv(): string {
   const example = [
-    "Bose QuietComfort Ultra Headphones",
-    "EL-0101",
-    "Bose",
-    "Audio",
+    "Linen Blackout Curtains",
+    "CT-0101",
+    "SoftWeave",
+    "Curtains",
     "Main Warehouse",
     "320.00",
     "429.00",

@@ -2,7 +2,11 @@ import { z } from "zod";
 import { getSql } from "@/lib/db";
 import { failUnexpected, ok, requirePermission } from "@/lib/http";
 import { paginate, parsePagination } from "@/lib/pagination";
-import { mapStockStatus, type StockStatus } from "@/lib/stock";
+import {
+  mapStockStatus,
+  reorderPointForOpeningStock,
+  type StockStatus,
+} from "@/lib/stock";
 import { parseSort, sortRows } from "@/lib/sorting";
 import { parseQuery, uuid } from "@/lib/validation";
 
@@ -34,8 +38,9 @@ type BalanceRow = {
 
 function mapBalance(row: BalanceRow) {
   const quantityOnHand = Number(row.quantity_on_hand);
-  const reorderPoint = Number(row.reorder_point);
-  const criticalPoint = Number(row.critical_point);
+  const openingStock = Number(row.opening_stock);
+  const reorderPoint = reorderPointForOpeningStock(openingStock);
+  const criticalPoint = Math.min(Number(row.critical_point), reorderPoint);
   return {
     productId: row.product_id,
     productCode: row.product_code,
@@ -44,7 +49,7 @@ function mapBalance(row: BalanceRow) {
     warehouseCode: row.warehouse_code,
     warehouseName: row.warehouse_name,
     quantityOnHand,
-    openingStock: Number(row.opening_stock),
+    openingStock,
     reorderPoint,
     criticalPoint,
     averageCost: Number(row.average_cost),

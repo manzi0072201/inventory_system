@@ -15,6 +15,12 @@ export type StockStatus =
   | "In Stock"
   | "Not Stocked";
 
+export const REORDER_PERCENT = 0.2;
+
+export function reorderPointForOpeningStock(openingStock: number): number {
+  return Math.max(1, Math.round(openingStock * REORDER_PERCENT));
+}
+
 export function mapStockStatus(
   quantityOnHand: number,
   reorderPoint: number,

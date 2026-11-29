@@ -23,6 +23,7 @@ export type SaleDetailItem = {
 export type Sale = {
   id: string;
   date: string;
+  createdAt?: string;
   reference: string;
   seller: string;
   customer: string;
@@ -49,7 +50,7 @@ export const saleCustomers = [
   "Omar Khalil",
 ];
 
-export const saleWarehouses = ["Electronics Shop", "Main Warehouse"];
+export const saleWarehouses = ["Main Warehouse", "Secondary Warehouse"];
 
 export const saleStatuses: SaleStatus[] = ["Completed", "Pending", "Ordered"];
 
@@ -69,6 +70,16 @@ export function paymentStatusOf(sale: Sale): PaymentStatus {
 
 export function dueOf(sale: Sale): number {
   return Math.max(0, sale.total - sale.paid);
+}
+
+export function saleDateTime(sale: Pick<Sale, "date" | "createdAt">): string {
+  const date = sale.date || "";
+  if (!sale.createdAt) return `${date} 00:00`;
+  const parsed = new Date(sale.createdAt);
+  if (Number.isNaN(parsed.getTime())) return `${date} 00:00`;
+  const hours = String(parsed.getUTCHours()).padStart(2, "0");
+  const minutes = String(parsed.getUTCMinutes()).padStart(2, "0");
+  return `${date} ${hours}:${minutes}`;
 }
 
 export function soldProductNames(sale: Sale): string {

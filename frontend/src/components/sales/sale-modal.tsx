@@ -12,6 +12,7 @@ import {
   dueOf,
   formatMoney,
   paymentStatusOf,
+  saleDateTime,
   saleShippingStatuses,
   saleStatuses,
   saleWarehouses,
@@ -44,7 +45,7 @@ export function SaleModal({
 }: SaleModalProps) {
   const { customers } = useCustomers();
   const [date, setDate] = useState(sale?.date ?? today());
-  const [seller, setSeller] = useState(sale?.seller ?? "Sara Electronics");
+  const [seller, setSeller] = useState(sale?.seller ?? "Sara Textiles");
   const [customer, setCustomer] = useState(
     sale?.customer ?? customers[0]?.name ?? "",
   );
@@ -161,7 +162,7 @@ export function SaleModal({
               </div>
               <div className="filter-field">
                 <label>Date</label>
-                <div className="detail-value">{sale.date} 00:00</div>
+                <div className="detail-value">{saleDateTime(sale)}</div>
               </div>
               <div className="filter-field">
                 <label>Seller</label>

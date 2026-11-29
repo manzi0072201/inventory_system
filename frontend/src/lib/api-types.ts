@@ -497,6 +497,12 @@ export type BackendSettings = {
   [key: string]: unknown;
 };
 
+export type BackendBranding = {
+  companyName: string;
+  logoUrl: string;
+  logoUrlStored: string;
+};
+
 export type BackendUploadTicket = {
   key: string;
   uploadUrl: string;

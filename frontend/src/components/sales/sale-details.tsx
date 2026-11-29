@@ -8,6 +8,7 @@ import {
   dueOf,
   formatMoney,
   paymentStatusOf,
+  saleDateTime,
   soldProductNames,
 } from "@/lib/sales-data";
 import { printSalePdf } from "./sales-io";
@@ -171,7 +172,7 @@ export function SaleDetails({ reference }: { reference: string }) {
                 <div className="filter-field">
                   <label>Date</label>
                   <div className="detail-value">
-                    <span className="truncate">{sale.date} 00:00</span>
+                    <span className="truncate">{saleDateTime(sale)}</span>
                   </div>
                 </div>
                 <div className="filter-field">

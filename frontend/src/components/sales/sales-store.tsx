@@ -57,6 +57,7 @@ function mapSale(row: BackendSale): Sale {
   return {
     id: row.id,
     date: dateOnly(row.date),
+    createdAt: row.createdAt ?? undefined,
     reference: row.reference,
     seller: row.sellerName ?? row.sellerId,
     customer: row.customerName ?? row.customerId,

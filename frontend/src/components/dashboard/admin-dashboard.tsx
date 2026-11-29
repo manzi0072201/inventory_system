@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
@@ -8,10 +9,13 @@ import { useLanguage } from "@/components/language/language-provider";
 import { useCustomers } from "@/components/customers/customers-store";
 import { useProducts } from "@/components/products/products-store";
 import { useSales } from "@/components/sales/sales-store";
+import type { StockAlert as StockAlertRow } from "@/lib/dashboard-data";
 import { navItems } from "@/lib/navigation";
 import { formatMoney } from "@/lib/sales-data";
+import { reorderPointFor } from "@/lib/stock-data";
 import { useGreeting } from "./greeting-bar";
 import { Card } from "./panel";
+import { StockAlert as StockAlertCard } from "./stock-alert";
 
 export function AdminDashboard() {
   const { user, canPath, enabledPermissionCount } = useAccess();
@@ -23,7 +27,35 @@ export function AdminDashboard() {
   const searchParams = useSearchParams();
   const denied = searchParams.get("denied");
 
-  const lowStock = products.filter((product) => product.quantity <= 10).length;
+  const lowStockProducts = useMemo(
+    () =>
+      products
+        .filter(
+          (product) =>
+            product.stocked !== false &&
+            product.quantity <= reorderPointFor(product),
+        )
+        .sort((a, b) => a.quantity - b.quantity),
+    [products],
+  );
+  const stockAlerts = useMemo<StockAlertRow[]>(
+    () =>
+      lowStockProducts.slice(0, 5).map((product) => {
+        const reorderPoint = reorderPointFor(product);
+        return {
+          productName: product.name,
+          code: product.code,
+          warehouse: product.warehouse,
+          quantity: `${product.quantity} / ${reorderPoint}`,
+          percent: Math.min(
+            100,
+            Math.round((product.quantity / reorderPoint) * 100),
+          ),
+        };
+      }),
+    [lowStockProducts],
+  );
+  const lowStock = lowStockProducts.length;
   const totalSales = sales.reduce((sum, sale) => sum + sale.total, 0);
   const outstanding = sales.reduce(
     (sum, sale) => sum + Math.max(0, sale.total - sale.paid),
@@ -91,7 +123,7 @@ export function AdminDashboard() {
           <div className="metric-copy">
             <span className="metric-label">Low stock</span>
             <strong>{lowStock}</strong>
-            <small>Products at or below 10 units</small>
+            <small>At or below 20% reorder level</small>
           </div>
           <div className="metric-icon pink">
             <Icon name="alert" className="w-[22px] h-[22px]" />
@@ -158,6 +190,10 @@ export function AdminDashboard() {
             Roles.
           </p>
         </Card>
+      </div>
+
+      <div className="analytics-grid bottom-analytics admin-bottom-analytics">
+        <StockAlertCard alerts={stockAlerts} />
       </div>
 
       <Card title="Recent shop activity" className="recent-sales">
