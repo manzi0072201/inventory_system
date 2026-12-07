@@ -266,16 +266,6 @@ export function AllProducts() {
           <h1>All Products</h1>
         </div>
         <div className="heading-actions">
-          {selected.length > 0 && (
-            <button
-              type="button"
-              className="ghost-button"
-              onClick={handlePrintLabels}
-            >
-              <Icon name="barcode" className="w-3.5 h-3.5" />
-              Labels ({selected.length})
-            </button>
-          )}
           <button
             type="button"
             className="ghost-button"
@@ -310,6 +300,40 @@ export function AllProducts() {
           </button>
         </div>
       </div>
+
+      {selected.length > 0 ? (
+        <div className="product-selection-bar">
+          <div className="product-selection-copy">
+            <span className="product-selection-icon">
+              <Icon name="barcode" className="w-4 h-4" />
+            </span>
+            <div>
+              <strong>
+                {selected.length} product{selected.length === 1 ? "" : "s"}{" "}
+                selected
+              </strong>
+              <small>Print barcode labels for the selected products.</small>
+            </div>
+          </div>
+          <div className="product-selection-actions">
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={() => setSelected([])}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handlePrintLabels}
+            >
+              <Icon name="barcode" className="w-3.5 h-3.5" />
+              Print labels
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {notice ? (
         <div className="created-banner" role="status">

@@ -131,19 +131,19 @@ export function ProductDetails({ code }: { code: string }) {
           </button>
           <button
             type="button"
-            className="ghost-button"
-            onClick={() => window.print()}
-          >
-            <Icon name="purchases" className="w-3.5 h-3.5" />
-            PDF
-          </button>
-          <button
-            type="button"
             className="secondary-button"
             onClick={() => printProductLabels([product], settings)}
           >
             <Icon name="barcode" className="w-3.5 h-3.5" />
             Print label
+          </button>
+          <button
+            type="button"
+            className="ghost-button"
+            onClick={() => window.print()}
+          >
+            <Icon name="purchases" className="w-3.5 h-3.5" />
+            PDF
           </button>
           <button
             type="button"

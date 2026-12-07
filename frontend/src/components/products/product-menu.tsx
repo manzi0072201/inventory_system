@@ -84,7 +84,7 @@ export function ProductMenu({
           <button
             type="button"
             role="menuitem"
-            className="view"
+            className="label"
             onClick={() => {
               onClose();
               const product = products.find((entry) => entry.id === productId);
@@ -94,6 +94,7 @@ export function ProductMenu({
             <Icon name="barcode" className="w-3.5 h-3.5" strokeWidth={1.8} />
             Print label
           </button>
+          <div className="row-menu-sep" role="separator" />
           <button
             type="button"
             role="menuitem"
