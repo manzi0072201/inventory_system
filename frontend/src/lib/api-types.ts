@@ -105,6 +105,7 @@ export type BackendUser = {
 export type BackendProduct = {
   id: string;
   sku: string;
+  barcode: string | null;
   name: string;
   brandId: string | null;
   categoryId: string | null;

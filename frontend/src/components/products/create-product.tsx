@@ -29,6 +29,7 @@ function uniqueOptions(values: string[]): string[] {
 type FormState = {
   name: string;
   code: string;
+  barcode: string;
   brand: string;
   category: string;
   type: string;
@@ -55,6 +56,7 @@ export function CreateProduct() {
   const [form, setForm] = useState<FormState>({
     name: "",
     code: nextCode,
+    barcode: "",
     brand: "",
     category: "",
     type: "Single",
@@ -90,14 +92,29 @@ export function CreateProduct() {
     });
   };
 
-  const codeTaken = useMemo(
-    () =>
+  const codeTaken = useMemo(() => {
+    const value = form.code.trim().toLowerCase();
+    return (
+      value !== "" &&
       products.some(
         (product) =>
-          product.code.toLowerCase() === form.code.trim().toLowerCase(),
-      ),
-    [products, form.code],
-  );
+          product.code.trim().toLowerCase() === value ||
+          product.barcode?.trim().toLowerCase() === value,
+      )
+    );
+  }, [products, form.code]);
+
+  const barcodeTaken = useMemo(() => {
+    const value = form.barcode.trim().toLowerCase();
+    return (
+      value !== "" &&
+      products.some(
+        (product) =>
+          product.barcode?.trim().toLowerCase() === value ||
+          product.code.trim().toLowerCase() === value,
+      )
+    );
+  }, [products, form.barcode]);
 
   const brandOptions = useMemo(
     () => uniqueOptions([...customBrands, ...products.map((item) => item.brand)]),
@@ -148,6 +165,7 @@ export function CreateProduct() {
     if (form.name.trim() === "") found.name = "Product name is required";
     if (form.code.trim() === "") found.code = "Product code is required";
     else if (codeTaken) found.code = "This code is already in use";
+    if (barcodeTaken) found.barcode = "This barcode is already in use";
     if (form.brand.trim() === "") found.brand = "Brand is required";
     if (form.category.trim() === "") found.category = "Category is required";
     if (form.warehouse.trim() === "") found.warehouse = "Warehouse is required";
@@ -177,6 +195,7 @@ export function CreateProduct() {
       id: code,
       name: form.name.trim(),
       code,
+      barcode: form.barcode.trim() || undefined,
       cost: Number(form.cost),
       price: Number(form.price),
       brand: form.brand.trim(),
@@ -269,6 +288,22 @@ export function CreateProduct() {
                     />
                     {errors.code && (
                       <p className="field-error">{errors.code}</p>
+                    )}
+                  </div>
+                  <div className="filter-field">
+                    <label htmlFor="product-barcode">Barcode (optional)</label>
+                    <input
+                      id="product-barcode"
+                      className={`filter-input${errors.barcode ? " invalid" : ""}`}
+                      placeholder="Leave blank to use the code"
+                      type="text"
+                      value={form.barcode}
+                      onChange={(event) =>
+                        setField("barcode", event.target.value)
+                      }
+                    />
+                    {errors.barcode && (
+                      <p className="field-error">{errors.barcode}</p>
                     )}
                   </div>
                   <div className="filter-field">

@@ -5,6 +5,7 @@ import { resolveStoredFile } from "@/lib/storage";
 export type ProductRow = {
   id: string;
   code: string;
+  barcode?: string | null;
   name: string;
   brand_id: string | null;
   category_id: string | null;
@@ -93,6 +94,7 @@ export async function mapProduct(row: ProductRow) {
     id: row.id,
     sku: row.code,
     code: row.code,
+    barcode: row.barcode ?? null,
     name: row.name,
     brandId: row.brand_id,
     categoryId: row.category_id,

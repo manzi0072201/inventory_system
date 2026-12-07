@@ -75,6 +75,7 @@ function mapProduct(
   return {
     id: row.id,
     code: row.sku,
+    barcode: row.barcode ?? undefined,
     name: row.name,
     cost: row.costPrice,
     price: row.sellingPrice,
@@ -99,6 +100,7 @@ function toBackendInput(
 ): Record<string, unknown> {
   const input: Record<string, unknown> = {};
   if (product.code !== undefined) input.code = product.code;
+  if (product.barcode !== undefined) input.barcode = product.barcode || null;
   if (product.name !== undefined) input.name = product.name;
   if (product.brand !== undefined) input.brand = product.brand || null;
   if (product.category !== undefined) input.category = product.category || null;

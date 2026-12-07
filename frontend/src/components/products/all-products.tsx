@@ -16,6 +16,7 @@ import { ProductsCards } from "./products-cards";
 import { ProductsPagination, getPageList } from "./products-pagination";
 import { ImportProducts } from "./import-products";
 import { downloadProductsCsv, printProductsPdf } from "./products-io";
+import { printProductLabels } from "./product-labels";
 
 export function AllProducts() {
   const router = useRouter();
@@ -76,7 +77,7 @@ export function AllProducts() {
 
   const openMenu = (id: string, button: HTMLElement) => {
     const rect = button.getBoundingClientRect();
-    const flip = window.innerHeight - rect.bottom < 160;
+    const flip = window.innerHeight - rect.bottom < 190;
     const right = Math.max(
       8,
       Math.min(window.innerWidth - rect.right, window.innerWidth - 140),
@@ -126,7 +127,7 @@ export function AllProducts() {
       if (warehouse && product.warehouse !== warehouse) return false;
       if (search) {
         const haystack =
-          `${product.name} ${product.code} ${product.brand} ${product.category}`.toLowerCase();
+          `${product.name} ${product.code} ${product.barcode ?? ""} ${product.brand} ${product.category}`.toLowerCase();
         if (!haystack.includes(search)) return false;
       }
       return true;
@@ -234,6 +235,13 @@ export function AllProducts() {
     closeMenu();
   };
 
+  const handlePrintLabels = () => {
+    const targets = products.filter((product) =>
+      selected.includes(product.id),
+    );
+    printProductLabels(targets, settings);
+  };
+
   const pagination = (
     <ProductsPagination
       totalCount={totalCount}
@@ -258,6 +266,16 @@ export function AllProducts() {
           <h1>All Products</h1>
         </div>
         <div className="heading-actions">
+          {selected.length > 0 && (
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={handlePrintLabels}
+            >
+              <Icon name="barcode" className="w-3.5 h-3.5" />
+              Labels ({selected.length})
+            </button>
+          )}
           <button
             type="button"
             className="ghost-button"

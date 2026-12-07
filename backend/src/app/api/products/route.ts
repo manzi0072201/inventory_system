@@ -24,6 +24,7 @@ const money = z.number().nonnegative().max(999999999999.99);
 
 const fields = {
   code: z.string().trim().min(1).max(50),
+  barcode: z.string().trim().max(120).nullish(),
   name: z.string().trim().min(2).max(200),
   brandId: uuid.nullish(),
   categoryId: uuid.nullish(),
@@ -76,15 +77,19 @@ export async function GET(request: Request) {
     );
 
     const rows = (await sql`
-      select * from products where deleted_at is null
+      select p.*, pb.barcode
+      from products p
+      left join product_barcodes pb
+        on pb.product_id = p.id and pb.is_primary
+      where p.deleted_at is null
     `) as ProductRow[];
 
     const term = query.q?.toLowerCase();
     let items = await Promise.all(rows.map(mapProduct));
     if (term) {
       items = items.filter((item) =>
-        [item.sku, item.name, item.unit, item.type].some((value) =>
-          value?.toLowerCase().includes(term),
+        [item.sku, item.name, item.barcode, item.unit, item.type].some(
+          (value) => value?.toLowerCase().includes(term),
         ),
       );
     }
@@ -134,20 +139,33 @@ export async function POST(request: Request) {
     }
 
     try {
+      const barcode = input.barcode?.trim() || null;
       const rows = (await sql`
-        insert into products (
-          code, name, brand_id, category_id, unit, type,
-          image_url, image_bg, blend, cost_price, selling_price, active
-        )
-        values (
-          ${input.code}, ${input.name},           ${brandId ?? null}::uuid,
-          ${categoryId ?? null}::uuid, ${input.unit ?? null},
+        with inserted as (
+          insert into products (
+            code, name, brand_id, category_id, unit, type,
+            image_url, image_bg, blend, cost_price, selling_price, active
+          )
+          values (
+            ${input.code}, ${input.name},           ${brandId ?? null}::uuid,
+            ${categoryId ?? null}::uuid, ${input.unit ?? null},
 
-          ${input.type ?? null}, ${input.imageUrl ?? null},
-          ${input.imageBg ?? null}, ${input.blend ?? false},
-          ${input.costPrice ?? 0}, ${input.sellingPrice ?? 0}, ${input.active}
+            ${input.type ?? null}, ${input.imageUrl ?? null},
+            ${input.imageBg ?? null}, ${input.blend ?? false},
+            ${input.costPrice ?? 0}, ${input.sellingPrice ?? 0}, ${input.active}
+          )
+          returning *
+        ),
+        primary_barcode as (
+          insert into product_barcodes (product_id, barcode, is_primary)
+          select id, ${barcode}::text, true
+          from inserted
+          where ${barcode !== null}::boolean
+          returning barcode
         )
-        returning *
+        select inserted.*, primary_barcode.barcode
+        from inserted
+        left join primary_barcode on true
       `) as ProductRow[];
 
       if (warehouseId && input.initialQuantity !== undefined) {
@@ -181,6 +199,13 @@ export async function POST(request: Request) {
       return ok(product, 201);
     } catch (error) {
       if (isUniqueViolation(error)) {
+        const constraint =
+          typeof error === "object" && error !== null && "constraint" in error
+            ? String((error as { constraint?: unknown }).constraint)
+            : "";
+        if (constraint.includes("barcode")) {
+          throw conflict("That barcode is already assigned to another product.");
+        }
         throw conflict("A product with that SKU already exists.");
       }
       if (isForeignKeyViolation(error)) {

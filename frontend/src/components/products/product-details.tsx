@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { useSettings } from "@/components/settings/settings-store";
 import { useProducts } from "./products-store";
+import { printProductLabels } from "./product-labels";
 
 const DEFAULT_IMAGE_BG = "#f3f4f6";
 
@@ -15,6 +16,7 @@ export function ProductDetails({ code }: { code: string }) {
   const product = products.find(
     (entry) => entry.code === code || entry.id === code,
   );
+  const barcodeValue = product?.barcode?.trim() || product?.code || "";
 
   if (!hydrated) {
     return (
@@ -137,6 +139,14 @@ export function ProductDetails({ code }: { code: string }) {
           </button>
           <button
             type="button"
+            className="secondary-button"
+            onClick={() => printProductLabels([product], settings)}
+          >
+            <Icon name="barcode" className="w-3.5 h-3.5" />
+            Print label
+          </button>
+          <button
+            type="button"
             className="ghost-button danger"
             onClick={handleDelete}
           >
@@ -165,6 +175,13 @@ export function ProductDetails({ code }: { code: string }) {
                   <div className="detail-value">
                     <Icon name="barcode" className="w-3.5 h-3.5" />
                     <span className="truncate">{product.code}</span>
+                  </div>
+                </div>
+                <div className="filter-field">
+                  <label>Barcode</label>
+                  <div className="detail-value">
+                    <Icon name="barcode" className="w-3.5 h-3.5" />
+                    <span className="truncate">{barcodeValue}</span>
                   </div>
                 </div>
                 <div className="filter-field">

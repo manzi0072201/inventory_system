@@ -29,6 +29,7 @@ function uniqueOptions(values: string[]): string[] {
 type FormState = {
   name: string;
   code: string;
+  barcode: string;
   brand: string;
   category: string;
   type: string;
@@ -52,6 +53,7 @@ function toForm(product: Product): FormState {
   return {
     name: product.name,
     code: product.code,
+    barcode: product.barcode ?? "",
     brand: product.brand,
     category: product.category,
     type: product.type,
@@ -196,12 +198,25 @@ export function EditProduct({ code }: { code: string }) {
     setAddingUnit(false);
   };
 
-  const isCodeTaken = (value: string) =>
-    products.some(
+  const isCodeTaken = (value: string) => {
+    const key = value.trim().toLowerCase();
+    return products.some(
       (entry) =>
         entry.id !== product.id &&
-        entry.code.trim().toLowerCase() === value.trim().toLowerCase(),
+        (entry.code.trim().toLowerCase() === key ||
+          entry.barcode?.trim().toLowerCase() === key),
     );
+  };
+
+  const isBarcodeTaken = (value: string) => {
+    const key = value.trim().toLowerCase();
+    return products.some(
+      (entry) =>
+        entry.id !== product.id &&
+        (entry.barcode?.trim().toLowerCase() === key ||
+          entry.code.trim().toLowerCase() === key),
+    );
+  };
 
   const validate = (): Record<string, string> => {
     const found: Record<string, string> = {};
@@ -209,6 +224,8 @@ export function EditProduct({ code }: { code: string }) {
     if (form.code.trim() === "") found.code = "Product code is required";
     else if (isCodeTaken(form.code))
       found.code = "This code is already in use";
+    if (form.barcode.trim() !== "" && isBarcodeTaken(form.barcode))
+      found.barcode = "This barcode is already in use";
     if (form.brand.trim() === "") found.brand = "Brand is required";
     if (form.category.trim() === "") found.category = "Category is required";
     if (form.warehouse.trim() === "") found.warehouse = "Warehouse is required";
@@ -237,6 +254,7 @@ export function EditProduct({ code }: { code: string }) {
     updateProduct(product.id, {
       id: newCode,
       code: newCode,
+      barcode: form.barcode.trim(),
       name: form.name.trim(),
       brand: form.brand.trim(),
       category: form.category.trim(),
@@ -336,6 +354,22 @@ export function EditProduct({ code }: { code: string }) {
                     />
                     {errors.code && (
                       <p className="field-error">{errors.code}</p>
+                    )}
+                  </div>
+                  <div className="filter-field">
+                    <label htmlFor="product-barcode">Barcode (optional)</label>
+                    <input
+                      id="product-barcode"
+                      className={`filter-input${errors.barcode ? " invalid" : ""}`}
+                      placeholder="Leave blank to use the code"
+                      type="text"
+                      value={form.barcode}
+                      onChange={(event) =>
+                        setField("barcode", event.target.value)
+                      }
+                    />
+                    {errors.barcode && (
+                      <p className="field-error">{errors.barcode}</p>
                     )}
                   </div>
                   <div className="filter-field">

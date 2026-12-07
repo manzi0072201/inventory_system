@@ -2,6 +2,7 @@ export type Product = {
   id: string;
   name: string;
   code: string;
+  barcode?: string;
   cost: number;
   price: number;
   brand: string;

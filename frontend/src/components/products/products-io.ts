@@ -9,6 +9,7 @@ export type ImportColumn = {
 export const IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Name", required: true, hint: "e.g. Linen Blackout Curtains" },
   { key: "Code", required: true, hint: "Unique code, e.g. CT-0101 — must not already exist" },
+  { key: "Barcode", required: false, hint: "Optional. Leave empty to scan the code instead" },
   { key: "Brand", required: true, hint: "e.g. SoftWeave" },
   { key: "Category", required: true, hint: "e.g. Curtains" },
   { key: "Warehouse", required: true, hint: "e.g. Main Warehouse" },
@@ -54,6 +55,7 @@ export function productsToCsv(items: Product[]): string {
     const cells = [
       product.name,
       product.code,
+      product.barcode ?? "",
       product.brand,
       product.category,
       product.warehouse,
@@ -74,6 +76,7 @@ export function importTemplateCsv(): string {
   const example = [
     "Linen Blackout Curtains",
     "CT-0101",
+    "",
     "SoftWeave",
     "Curtains",
     "Main Warehouse",
@@ -193,8 +196,11 @@ export function parseProductsCsv(
   }
   if (fatalErrors.length > 0) return { fatalErrors, rows: [] };
 
-  const seenCodes = new Set(
-    existing.map((product) => product.code.trim().toLowerCase()),
+  const usedScanKeys = new Set(
+    existing
+      .flatMap((product) => [product.code, product.barcode ?? ""])
+      .map((value) => value.trim().toLowerCase())
+      .filter((value) => value !== ""),
   );
   const statuses: ImportRowStatus[] = [];
 
@@ -208,6 +214,7 @@ export function parseProductsCsv(
 
     const name = value("Name");
     const code = value("Code");
+    const barcode = value("Barcode");
     const brand = value("Brand");
     const category = value("Category");
     const warehouse = value("Warehouse");
@@ -223,10 +230,21 @@ export function parseProductsCsv(
     if (name === "") errors.push("Name is required");
     if (code === "") {
       errors.push("Code is required");
-    } else if (seenCodes.has(code.toLowerCase())) {
-      errors.push(`Code "${code}" is already used`);
     } else {
-      seenCodes.add(code.toLowerCase());
+      const key = code.toLowerCase();
+      if (usedScanKeys.has(key)) {
+        errors.push(`Code "${code}" is already used`);
+      } else {
+        usedScanKeys.add(key);
+      }
+    }
+    if (barcode !== "") {
+      const key = barcode.toLowerCase();
+      if (key !== code.toLowerCase() && usedScanKeys.has(key)) {
+        errors.push(`Barcode "${barcode}" is already used`);
+      } else {
+        usedScanKeys.add(key);
+      }
     }
     if (brand === "") errors.push("Brand is required");
     if (category === "") errors.push("Category is required");
@@ -261,6 +279,7 @@ export function parseProductsCsv(
         id: code,
         name,
         code,
+        barcode: barcode || undefined,
         cost,
         price,
         brand,

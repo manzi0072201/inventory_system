@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
+import { useSettings } from "@/components/settings/settings-store";
+import { useProducts } from "./products-store";
+import { printProductLabels } from "./product-labels";
 
 export type MenuState = {
   id: string;
@@ -26,6 +29,8 @@ export function ProductMenu({
   onDelete,
 }: ProductMenuProps) {
   const router = useRouter();
+  const { settings } = useSettings();
+  const { products } = useProducts();
   const open = menu?.id === productId;
   return (
     <div className="row-menu" data-menu-root>
@@ -75,6 +80,19 @@ export function ProductMenu({
           >
             <Icon name="edit" className="w-3.5 h-3.5" strokeWidth={1.8} />
             Edit
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="view"
+            onClick={() => {
+              onClose();
+              const product = products.find((entry) => entry.id === productId);
+              if (product) printProductLabels([product], settings);
+            }}
+          >
+            <Icon name="barcode" className="w-3.5 h-3.5" strokeWidth={1.8} />
+            Print label
           </button>
           <button
             type="button"

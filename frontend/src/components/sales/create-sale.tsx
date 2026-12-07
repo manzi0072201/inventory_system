@@ -1,6 +1,11 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import {
+  useMemo,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { CustomerModal } from "@/components/customers/customer-modal";
 import { useCustomers } from "@/components/customers/customers-store";
@@ -127,7 +132,8 @@ export function CreateSale() {
         (product) =>
           product.quantity > 0 &&
           (product.name.toLowerCase().includes(query) ||
-            product.code.toLowerCase().includes(query)),
+            product.code.toLowerCase().includes(query) ||
+            product.barcode?.toLowerCase().includes(query)),
       )
       .slice(0, 8);
   }, [products, search]);
@@ -189,6 +195,24 @@ export function CreateSale() {
     });
     setSearch("");
     clearError("items");
+  };
+
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter") return;
+    const query = search.trim().toLowerCase();
+    if (query === "") return;
+    event.preventDefault();
+    const inStock = products.filter((product) => product.quantity > 0);
+    const exact =
+      inStock.find(
+        (product) => product.barcode?.trim().toLowerCase() === query,
+      ) ??
+      inStock.find((product) => product.code.trim().toLowerCase() === query);
+    if (exact) {
+      addProduct(exact.id);
+      return;
+    }
+    if (searchResults.length === 1) addProduct(searchResults[0].id);
   };
 
   const updateItem = (productId: string, changes: Partial<LineItem>) => {
@@ -450,9 +474,10 @@ export function CreateSale() {
                   <div className="table-search product-search-input">
                     <input
                       type="text"
-                      placeholder="Scan/Search Product by Code Or Name"
+                      placeholder="Scan/Search Product by Barcode, Code Or Name"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
+                      onKeyDown={handleSearchKeyDown}
                     />
                     <Icon name="search" className="w-3.5 h-3.5" />
                   </div>
@@ -468,7 +493,10 @@ export function CreateSale() {
                           <span>
                             <strong>{product.name}</strong>
                             <small>
-                              {product.code} · {product.quantity} in stock
+                              {product.barcode
+                                ? `${product.barcode} / ${product.code}`
+                                : product.code}{" "}
+                              — {product.quantity} in stock
                             </small>
                           </span>
                           <span>{formatMoney(product.price)}</span>
