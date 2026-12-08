@@ -39,18 +39,7 @@ function setting(name) {
 
 let cachedSession = null;
 
-export async function getSession() {
-  if (cachedSession) return cachedSession;
-
-  const email =
-    setting("TEST_EMAIL") || setting("DEV_ADMIN_EMAIL") || "manager@itg.local";
-  const password = setting("TEST_PASSWORD") || setting("DEV_ADMIN_PASSWORD");
-  if (!password) {
-    throw new Error(
-      "Set TEST_PASSWORD or DEV_ADMIN_PASSWORD in backend/.env.local before running integration tests.",
-    );
-  }
-
+export async function signIn(email, password) {
   const response = await fetch(`${baseUrl}/api/auth/sign-in/email`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -71,16 +60,30 @@ export async function getSession() {
     throw new Error("Sign-in did not return a session cookie.");
   }
 
-  cachedSession = { cookies };
+  return { cookies };
+}
+
+export async function getSession() {
+  if (cachedSession) return cachedSession;
+
+  const email =
+    setting("TEST_EMAIL") || setting("DEV_ADMIN_EMAIL") || "manager@itg.local";
+  const password = setting("TEST_PASSWORD") || setting("DEV_ADMIN_PASSWORD");
+  if (!password) {
+    throw new Error(
+      "Set TEST_PASSWORD or DEV_ADMIN_PASSWORD in backend/.env.local before running integration tests.",
+    );
+  }
+
+  cachedSession = await signIn(email, password);
   return cachedSession;
 }
 
-export async function apiRequest(requestPath, options = {}) {
-  const { cookies } = await getSession();
+export async function requestAs(cookies, requestPath, options = {}) {
   const response = await fetch(`${baseUrl}${requestPath}`, {
     method: options.method ?? "GET",
     headers: {
-      cookie: cookies,
+      ...(cookies ? { cookie: cookies } : {}),
       ...(options.body === undefined ? {} : { "content-type": "application/json" }),
       ...(options.headers ?? {}),
     },
@@ -105,6 +108,15 @@ export async function apiRequest(requestPath, options = {}) {
     error: body?.error ?? null,
     rawText,
   };
+}
+
+export async function apiRequest(requestPath, options = {}) {
+  const { cookies } = await getSession();
+  return requestAs(cookies, requestPath, options);
+}
+
+export async function apiRequestWithoutSession(requestPath, options = {}) {
+  return requestAs("", requestPath, options);
 }
 
 export function today() {
